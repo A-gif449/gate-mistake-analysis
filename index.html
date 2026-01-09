@@ -52,6 +52,7 @@
 <h1>GATE CS – Mistake Analysis Sheet</h1>
 
 <button class="add-btn" onclick="addEntry()">➕ Add New Question</button>
+<button class="add-btn" onclick="downloadData()">⬇️ Download Analysis</button>
 
 <div id="entries"></div>
 
@@ -119,6 +120,17 @@
   }
 
   window.onload = loadData;
+  function downloadData() {
+    const data = localStorage.getItem('gateMistakes') || '[]';
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gate-mistake-analysis.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
 </script>
 
 </body>
