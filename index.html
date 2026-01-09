@@ -11,19 +11,14 @@
       color: #e5e7eb;
       padding: 20px;
     }
-    h1 {
-      text-align: center;
-    }
+    h1 { text-align: center; }
     .entry {
       background: #1e293b;
       padding: 15px;
       border-radius: 10px;
       margin-bottom: 15px;
     }
-    label {
-      display: block;
-      margin-top: 10px;
-    }
+    label { display: block; margin-top: 10px; }
     input, textarea, select {
       width: 100%;
       padding: 8px;
@@ -36,15 +31,11 @@
       padding: 10px 15px;
       border: none;
       border-radius: 8px;
-      background: #22c55e;
-      color: black;
       font-weight: bold;
       cursor: pointer;
     }
-    .add-btn {
-      background: #38bdf8;
-      margin-bottom: 20px;
-    }
+    .add-btn { background: #38bdf8; }
+    .download-btn { background: #22c55e; }
   </style>
 </head>
 <body>
@@ -52,7 +43,7 @@
 <h1>GATE CS – Mistake Analysis Sheet</h1>
 
 <button class="add-btn" onclick="addEntry()">➕ Add New Question</button>
-<button class="add-btn" onclick="downloadData()">⬇️ Download Analysis</button>
+<button class="download-btn" onclick="downloadData()">⬇️ Download Analysis</button>
 
 <div id="entries"></div>
 
@@ -65,34 +56,38 @@
 
     div.innerHTML = `
       <label>Question Number:
-        <input type="text" value="${data.q || ''}" />
+        <input type="text" class="q" value="${data.q || ''}">
       </label>
 
       <label>Subject / Topic:
-        <input type="text" value="${data.topic || ''}" />
+        <input type="text" class="topic" value="${data.topic || ''}">
       </label>
 
       <label>Time lost on this question (minutes):
-        <input type="number" value="${data.time || ''}" />
+        <input type="number" class="time" value="${data.time || ''}">
       </label>
 
       <label>What went wrong?
-        <select>
-          <option>I did not know this concept</option>
-          <option>I knew it, but couldn't recall during the exam</option>
-          <option>Careless mistake (reading / calculation / sign)</option>
-          <option>Other</option>
+        <select class="wrong">
+          <option ${data.wrong==='I did not know this concept'?'selected':''}>I did not know this concept</option>
+          <option ${data.wrong==='I knew it, but couldn\'t recall during the exam'?'selected':''}>I knew it, but couldn't recall during the exam</option>
+          <option ${data.wrong==='Careless mistake (reading / calculation / sign)'?'selected':''}>Careless mistake (reading / calculation / sign)</option>
+          <option ${data.wrong==='Other'?'selected':''}>Other</option>
         </select>
       </label>
 
       <label>What will I do to fix this? (Be specific)
-        <textarea rows="3">${data.fix || ''}</textarea>
+        <textarea rows="3" class="fix">${data.fix || ''}</textarea>
       </label>
 
       <label>
-        <input type="checkbox" /> Solved correctly after revision
+        <input type="checkbox" class="solved" ${data.solved?'checked':''}> Solved correctly after revision
       </label>
     `;
+
+    div.querySelectorAll('input, textarea, select').forEach(el => {
+      el.addEventListener('change', saveData);
+    });
 
     entriesDiv.appendChild(div);
     saveData();
@@ -101,14 +96,13 @@
   function saveData() {
     const allEntries = [];
     document.querySelectorAll('.entry').forEach(entry => {
-      const inputs = entry.querySelectorAll('input, textarea, select');
       allEntries.push({
-        q: inputs[0].value,
-        topic: inputs[1].value,
-        time: inputs[2].value,
-        wrong: inputs[3].value,
-        fix: inputs[4].value,
-        solved: inputs[5].checked
+        q: entry.querySelector('.q').value,
+        topic: entry.querySelector('.topic').value,
+        time: entry.querySelector('.time').value,
+        wrong: entry.querySelector('.wrong').value,
+        fix: entry.querySelector('.fix').value,
+        solved: entry.querySelector('.solved').checked
       });
     });
     localStorage.setItem('gateMistakes', JSON.stringify(allEntries));
@@ -119,17 +113,28 @@
     data.forEach(d => addEntry(d));
   }
 
-  window.onload = loadData;
   function downloadData() {
-    const data = localStorage.getItem('gateMistakes') || '[]';
+    const data = localStorage.getItem('gateMistakes');
+    if (!data || data === '[]') {
+      alert('No mistakes to download yet');
+      return;
+    }
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'gate-mistake-analysis.json';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+
+  window.onload = loadData;
+</script>
+
+</body>
+</html>
 
 </script>
 
